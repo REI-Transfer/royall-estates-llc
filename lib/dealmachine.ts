@@ -170,8 +170,11 @@ export function applyConditionRule(x: LookupResult, condition: string): LookupRe
 // estimated_equity_percentage (it disagreed with its own dollar figures).
 // Equity screen-out (William 2026-11-17): under 20% is screened out unless the client
 // wants those leads (onboarding question). Per client: MIN_EQUITY_PCT (server env,
-// default 20; 0 = never screen out on equity). Between it and 30% = low equity lead.
+// default 20; 0 = only underwater houses). Between it and 30% = low equity lead.
+// "none" = no equity screen-out at all, underwater houses included: every lead goes
+// through, under 30% as a low equity lead (same option as the template).
 export function minEquityPct(): number {
+  if ((process.env.MIN_EQUITY_PCT || "").trim().toLowerCase() === "none") return -Infinity
   const n = Number(process.env.MIN_EQUITY_PCT)
   return process.env.MIN_EQUITY_PCT != null && process.env.MIN_EQUITY_PCT !== "" && Number.isFinite(n) ? Math.max(0, Math.min(30, n)) : 20
 }
